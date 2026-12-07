@@ -56,6 +56,9 @@ public class SpringSecurityConfig {
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(
                                 new LoginUrlAuthenticationEntryPoint("/login?loginRequired=true"))
+                        // Connecté mais pas le bon rôle (403) → redirection vers l'accueil
+                        .accessDeniedHandler((request, response, accessDeniedException) ->
+                                response.sendRedirect(request.getContextPath() + "/?accessDenied=true"))
                 )
                 .build();
     }
