@@ -84,11 +84,16 @@ public class ArtistController {
 	}
 
 	@GetMapping("/artists/create")
-	public String create(Model model) {
+	public String create(Model model, HttpServletRequest request) {
+		// Vérification manuelle du rôle
+		if (!request.isUserInRole("ADMIN")) {
+			return "redirect:/login?loginRequired=true";
+		}
+
 		if (!model.containsAttribute("artist")) {
 			model.addAttribute("artist", new Artist());
 		}
-	    		
+
 		return "artist/create";
 	}
 	
