@@ -3,6 +3,7 @@ package be.iccbxl.pid.reservationsspringboot.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -83,13 +84,9 @@ public class ArtistController {
 		return "redirect:/artists/"+artist.getId();
 	}
 
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping("/artists/create")
-	public String create(Model model, HttpServletRequest request) {
-		// Vérification manuelle du rôle
-		if (!request.isUserInRole("ADMIN")) {
-			return "redirect:/login?loginRequired=true";
-		}
-
+	public String create(Model model) {
 		if (!model.containsAttribute("artist")) {
 			model.addAttribute("artist", new Artist());
 		}
