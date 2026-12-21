@@ -2,6 +2,8 @@ package be.iccbxl.pid.reservationsspringboot.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.github.slugify.Slugify;
 
@@ -12,6 +14,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -55,6 +58,11 @@ public class Show {
     @Setter(AccessLevel.NONE)
     private LocalDateTime updatedAt;
 
+    @OneToMany(targetEntity=Representation.class, mappedBy="show")
+    @Setter(AccessLevel.NONE)
+    @EqualsAndHashCode.Exclude
+    private List<Representation> representations = new ArrayList<>();
+
     public Show(String title, String description, String posterUrl, Location location, boolean bookable, BigDecimal price) {
         this.setTitle(title);
         this.description = description;
@@ -83,6 +91,27 @@ public class Show {
         if (location != null) {
             location.addShow(this);		// emménager dans le nouveau
         }
+    }
+
+    public Show addRepresentation(Representation representation) {
+        if (!this.representations.contains(representation)) {
+            this.representations.add(representation);
+            representation.setShow(this);
+        }
+
+        return this;
+    }
+
+    public Show removeRepresentation(Representation representation) {
+        if (this.representations.contains(representation)) {
+            this.representations.remove(representation);
+
+            if (representation.getShow() == this) {
+                representation.setShow(null);
+            }
+        }
+
+        return this;
     }
 
     @PrePersist

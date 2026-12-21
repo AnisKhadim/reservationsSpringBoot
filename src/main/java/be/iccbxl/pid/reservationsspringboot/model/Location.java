@@ -51,6 +51,11 @@ public class Location {
     @EqualsAndHashCode.Exclude
     private List<Show> shows = new ArrayList<>();
 
+    @OneToMany(targetEntity=Representation.class, mappedBy="location")
+    @Setter(AccessLevel.NONE)
+    @EqualsAndHashCode.Exclude
+    private List<Representation> representations = new ArrayList<>();
+
     public Location(String designation, String address, Locality locality, String website, String phone) {
         this.setDesignation(designation);
         this.address = address;
@@ -95,6 +100,27 @@ public class Location {
 
             if (show.getLocation() == this) {
                 show.setLocation(null);
+            }
+        }
+
+        return this;
+    }
+
+    public Location addRepresentation(Representation representation) {
+        if (!this.representations.contains(representation)) {
+            this.representations.add(representation);
+            representation.setLocation(this);
+        }
+
+        return this;
+    }
+
+    public Location removeRepresentation(Representation representation) {
+        if (this.representations.contains(representation)) {
+            this.representations.remove(representation);
+
+            if (representation.getLocation() == this) {
+                representation.setLocation(null);
             }
         }
 
