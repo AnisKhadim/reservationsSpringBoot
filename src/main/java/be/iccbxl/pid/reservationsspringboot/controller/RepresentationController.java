@@ -9,7 +9,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import be.iccbxl.pid.reservationsspringboot.model.Representation;
-import be.iccbxl.pid.reservationsspringboot.service.RepresentationService;
+import be.iccbxl.pid.reservationsspringboot.service		<h3>Représentations</h3>
+		<ul th:unless="${#lists.isEmpty(show.representations)}">
+			<li th:each="representation : ${show.representations}">
+				<a th:href="@{/representations/{id}(id=${representation.id})}"
+th:text="${#temporals.format(representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</a>
+				<span th:if="${representation.location}"
+th:text="| - ${representation.location.designation}|"> - Dexia Art Center</span>
+			</li>
+		</ul>
+		<p th:if="${#lists.isEmpty(show.representations)}">Aucune représentation.</p>.RepresentationService;
 
 @Controller
 public class RepresentationController {
