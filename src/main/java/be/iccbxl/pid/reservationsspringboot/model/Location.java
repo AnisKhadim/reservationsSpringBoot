@@ -1,5 +1,8 @@
 package be.iccbxl.pid.reservationsspringboot.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.github.slugify.Slugify;
 
 import jakarta.persistence.Column;
@@ -9,6 +12,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Data;
@@ -42,6 +46,11 @@ public class Location {
     private String website;
     private String phone;
 
+    @OneToMany(targetEntity=Show.class, mappedBy="location")
+    @Setter(AccessLevel.NONE)
+    @EqualsAndHashCode.Exclude
+    private List<Show> shows = new ArrayList<>();
+
     public Location(String designation, String address, Locality locality, String website, String phone) {
         this.setDesignation(designation);
         this.address = address;
@@ -69,6 +78,27 @@ public class Location {
         if (locality != null) {
             locality.addLocation(this);		// emménager dans la nouvelle
         }
+    }
+
+    public Location addShow(Show show) {
+        if (!this.shows.contains(show)) {
+            this.shows.add(show);
+            show.setLocation(this);
+        }
+
+        return this;
+    }
+
+    public Location removeShow(Show show) {
+        if (this.shows.contains(show)) {
+            this.shows.remove(show);
+
+            if (show.getLocation() == this) {
+                show.setLocation(null);
+            }
+        }
+
+        return this;
     }
 
     @Override
