@@ -8,6 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -77,6 +78,34 @@ public class ReservationController {
 
         redirAttrs.addFlashAttribute("successMessage", "Réservation enregistrée avec succès.");
         return "redirect:/reservations/" + reservation.getId();
+    }
+
+    // Formulaire : modifier le nombre de places
+    @GetMapping("/reservations/{id}/edit")
+    public String edit(Model model, @PathVariable("id") long id, Principal principal) {
+        model.addAttribute("reservation", findOwnOr404(id, principal));
+        model.addAttribute("maxPlaces", MAX_PLACES);
+        model.addAttribute("title", "Modifier une réservation");
+
+        return "reservation/edit";
+    }
+
+    // Enregistrer la modification
+    @PutMapping("/reservations/{id}/edit")
+    public String update(@PathVariable("id") long id, @RequestParam("places") int places,
+                         Principal principal, RedirectAttributes redirAttrs) {
+        Reservation reservation = findOwnOr404(id, principal);
+
+        if (places < 1 || places > MAX_PLACES) {
+            redirAttrs.addFlashAttribute("errorMessage", "Choisissez entre 1 et " + MAX_PLACES + " places.");
+            return "redirect:/reservations/" + id + "/edit";
+        }
+
+        reservation.setPlaces(places);
+        service.updateReservation(id, reservation);
+
+        redirAttrs.addFlashAttribute("successMessage", "Réservation modifiée avec succès.");
+        return "redirect:/reservations/" + id;
     }
 
     private User currentUser(Principal principal) {
