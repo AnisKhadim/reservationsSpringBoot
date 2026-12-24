@@ -23,7 +23,7 @@
                 <input type="number" id="places" name="places" value="1" min="1" th:max="${maxPlaces}" required>
             </div>
             <div>
-                <button type="submit">Réserver</button>
+                <button type="submit">Ajouter au panier</button>
                 <a th:href="@{/shows/{id}(id=${representation.show.id})}">Annuler</a>
             </div>
         </form>

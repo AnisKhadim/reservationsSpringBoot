@@ -32,6 +32,10 @@ public class ReservationService {
         reservationRepository.save(reservation);
     }
 
+    public void addReservations(List<Reservation> reservations) {
+        reservationRepository.saveAll(reservations);
+    }
+
     public void updateReservation(long id, Reservation reservation) {
         reservationRepository.save(reservation);
     }

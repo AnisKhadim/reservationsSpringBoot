@@ -17,6 +17,7 @@ import be.iccbxl.pid.reservationsspringboot.model.Representation;
 import be.iccbxl.pid.reservationsspringboot.model.Reservation;
 import be.iccbxl.pid.reservationsspringboot.model.User;
 import be.iccbxl.pid.reservationsspringboot.repository.UserRepository;
+import be.iccbxl.pid.reservationsspringboot.service.Cart;
 import be.iccbxl.pid.reservationsspringboot.service.RepresentationService;
 import be.iccbxl.pid.reservationsspringboot.service.ReservationService;
 
@@ -27,12 +28,14 @@ public class ReservationController {
     private final ReservationService service;
     private final RepresentationService representationService;
     private final UserRepository userRepository;
+    private final Cart cart;
 
     public ReservationController(ReservationService service, RepresentationService representationService,
-                                 UserRepository userRepository) {
+                                 UserRepository userRepository, Cart cart) {
         this.service = service;
         this.representationService = representationService;
         this.userRepository = userRepository;
+        this.cart = cart;
     }
 
     // Les réservations de l'utilisateur connecté
@@ -62,22 +65,23 @@ public class ReservationController {
         return "reservation/book";
     }
 
-    // Enregistrer la réservation
+    // Ajouter au panier
     @PostMapping("/representations/{id}/book")
     public String book(@PathVariable("id") long id, @RequestParam("places") int places,
-                       Principal principal, RedirectAttributes redirAttrs) {
-        Representation representation = findBookableOr404(id);
+                       RedirectAttributes redirAttrs) {
+        findBookableOr404(id);
 
-        if (places < 1 || places > MAX_PLACES) {
-            redirAttrs.addFlashAttribute("errorMessage", "Choisissez entre 1 et " + MAX_PLACES + " places.");
+        // Le maximum compte aussi les places déjà dans le panier
+        if (places < 1 || places > MAX_PLACES - cart.getPlaces(id)) {
+            redirAttrs.addFlashAttribute("errorMessage",
+                    "Maximum " + MAX_PLACES + " places par représentation (panier compris).");
             return "redirect:/representations/" + id + "/book";
         }
 
-        Reservation reservation = new Reservation(currentUser(principal), representation, places);
-        service.addReservation(reservation);
+        cart.add(id, places);
 
-        redirAttrs.addFlashAttribute("successMessage", "Réservation enregistrée avec succès.");
-        return "redirect:/reservations/" + reservation.getId();
+        redirAttrs.addFlashAttribute("successMessage", "Places ajoutées au panier.");
+        return "redirect:/cart";
     }
 
     // Formulaire : modifier le nombre de places

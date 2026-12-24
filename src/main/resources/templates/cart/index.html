@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.mx/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Mon panier</title>
+</head>
+<body>
+<div class="container">
+    <div layout:fragment="content">
+        <h2 th:text="${title}">Mon panier</h2>
+
+        <div th:unless="${#lists.isEmpty(lines)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Spectacle</th>
+                    <th>Date</th>
+                    <th>Places</th>
+                    <th>Total</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="line : ${lines}">
+                    <td th:text="${line.representation.show.title}">Ayiti</td>
+                    <td th:text="${#temporals.format(line.representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</td>
+                    <td th:text="${line.places}">2</td>
+                    <td th:text="${#numbers.formatDecimal(line.total, 1, 2, 'COMMA')} + ' €'">18,00 €</td>
+                    <td>
+                        <form th:action="@{/cart/{id}(id=${line.representation.id})}" th:method="delete">
+                            <button type="submit">Retirer</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <p><strong>Total :</strong>
+                <span th:text="${#numbers.formatDecimal(total, 1, 2, 'COMMA')} + ' €'">18,00 €</span>
+            </p>
+
+            <form th:action="@{/cart/confirm}" method="post">
+                <button type="submit">Confirmer la commande</button>
+            </form>
+        </div>
+        <p th:if="${#lists.isEmpty(lines)}">Votre panier est vide.</p>
+
+        <nav><a th:href="@{/shows}">Continuer mes achats</a></nav>
+    </div>
+</div>
+</body>
+</html>
