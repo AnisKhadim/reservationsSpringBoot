@@ -83,11 +83,15 @@ public class CustomerOrder {
         return this;
     }
 
-    /** Montant total de la commande */
+
     public BigDecimal getTotal() {
         return reservations.stream()
                 .map(Reservation::getTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public boolean isPayableByQrCode() {
+        return payment == PaymentMethod.QR_CODE && status == OrderStatus.PENDING;
     }
 
     @PrePersist

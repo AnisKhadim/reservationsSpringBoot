@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import be.iccbxl.pid.reservationsspringboot.model.OrderStatus;
 import be.iccbxl.pid.reservationsspringboot.model.Representation;
 import be.iccbxl.pid.reservationsspringboot.model.Reservation;
 import be.iccbxl.pid.reservationsspringboot.model.User;
@@ -87,7 +88,7 @@ public class ReservationController {
     // Formulaire : modifier le nombre de places
     @GetMapping("/reservations/{id}/edit")
     public String edit(Model model, @PathVariable("id") long id, Principal principal) {
-        model.addAttribute("reservation", findOwnOr404(id, principal));
+        model.addAttribute("reservation", findEditableOr404(id, principal));
         model.addAttribute("maxPlaces", MAX_PLACES);
         model.addAttribute("title", "Modifier une réservation");
 
@@ -98,7 +99,7 @@ public class ReservationController {
     @PutMapping("/reservations/{id}/edit")
     public String update(@PathVariable("id") long id, @RequestParam("places") int places,
                          Principal principal, RedirectAttributes redirAttrs) {
-        Reservation reservation = findOwnOr404(id, principal);
+        Reservation reservation = findEditableOr404(id, principal);
 
         if (places < 1 || places > MAX_PLACES) {
             redirAttrs.addFlashAttribute("errorMessage", "Choisissez entre 1 et " + MAX_PLACES + " places.");
@@ -122,6 +123,17 @@ public class ReservationController {
 
         if (reservation == null || !reservation.getUser().getId().equals(currentUser(principal).getId())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable.");
+        }
+
+        return reservation;
+    }
+
+    // Une réservation déjà payée ne peut plus être modifiée
+    private Reservation findEditableOr404(long id, Principal principal) {
+        Reservation reservation = findOwnOr404(id, principal);
+
+        if (reservation.getOrder() != null && reservation.getOrder().getStatus() == OrderStatus.PAID) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation déjà payée.");
         }
 
         return reservation;

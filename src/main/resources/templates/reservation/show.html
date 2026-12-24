@@ -20,12 +20,15 @@
         <p><strong>Nombre de places :</strong>
             <span th:text="${reservation.places}">3</span>
         </p>
-        <p th:if="${reservation.representation.show.price}"><strong>Total :</strong>
-            <span th:text="${#numbers.formatDecimal(reservation.representation.show.price * reservation.places, 1, 2, 'COMMA')} + ' €'">27,00 €</span>
+        <p><strong>Total :</strong>
+            <span th:text="${#numbers.formatDecimal(reservation.total, 1, 2, 'COMMA')} + ' €'">27,00 €</span>
+        </p>
+
+        <p th:if="${reservation.order == null or reservation.order.status.name() != 'PAID'}">
+            <a th:href="@{/reservations/{id}/edit(id=${reservation.id})}">Modifier</a>
         </p>
 
         <nav><a th:href="@{/reservations}">Retour à mes réservations</a></nav>
-        <p><a th:href="@{/reservations/{id}/edit(id=${reservation.id})}">Modifier</a></p>
     </div>
 </div>
 </body>

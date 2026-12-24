@@ -46,6 +46,7 @@
         <p>Bonjour <span sec:authentication="principal.username">Bob</span> !</p>
         <p><a th:href="@{/profile}">Mon profil</a></p>
         <p><a th:href="@{/reservations}">Mes réservations</a></p>
+        <p><a th:href="@{/orders}">Mes commandes</a></p>
         <p><a th:href="@{/cart}">Mon panier</a></p>
         <form th:action="@{/logout}" method="post">
           <button type="submit">Se déconnecter</button>

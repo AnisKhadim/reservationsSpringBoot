@@ -40,7 +40,13 @@
             <span th:text="${#numbers.formatDecimal(order.total, 1, 2, 'COMMA')} + ' €'">18,00 €</span>
         </p>
 
-        <nav><a th:href="@{/reservations}">Voir mes réservations</a></nav>
+        <div th:if="${order.payableByQrCode}">
+            <h3>Payer par QR code</h3>
+            <p><img th:src="@{/orders/{id}/qrcode(id=${order.id})}" alt="QR code de paiement" width="250" height="250"></p>
+            <p><a th:href="@{/orders/{id}/pay(id=${order.id})}">Ouvrir la page de paiement</a></p>
+        </div>
+
+        <nav><a th:href="@{/orders}">Retour à mes commandes</a></nav>
     </div>
 </div>
 </body>
