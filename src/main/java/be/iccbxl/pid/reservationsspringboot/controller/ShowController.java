@@ -26,7 +26,7 @@ public class ShowController {
         List<Show> shows = service.getAllShows();
 
         model.addAttribute("shows", shows);
-        model.addAttribute("title", "Liste des spectacles");
+        model.addAttribute("title", "Catalogue des spectacles");
 
         return "show/index";
     }

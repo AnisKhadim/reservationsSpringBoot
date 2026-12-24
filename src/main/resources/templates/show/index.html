@@ -1,42 +1,42 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.mx/thymeleaf/layout"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Liste des spectacles</title>
+    <title>Catalogue des spectacles</title>
 </head>
 <body>
-<div class="container">
-    <div layout:fragment="content">
-        <h2 th:text="${title}">Liste des spectacles</h2>
+<div layout:fragment="content">
+    <h2 th:text="${title}">Catalogue des spectacles</h2>
 
-        <table th:unless="${#lists.isEmpty(shows)}">
-            <thead>
-            <tr>
-                <th>Titre</th>
-                <th>Prix</th>
-                <th>Représentations</th>
-                <th>Actions</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="show : ${shows}">
-                <td th:text="${show.title}">Ayiti</td>
-                <td>
-					<span th:if="${show.bookable and show.price != null}"
-                          th:text="${#numbers.formatDecimal(show.price, 1, 2, 'COMMA')} + ' €'">9,00 €</span>
-                </td>
-                <td>
-                    <span th:if="${#lists.size(show.representations) == 1}">1 représentation</span>
-                    <span th:if="${#lists.size(show.representations) > 1}"
-                          th:text="|${#lists.size(show.representations)} représentations|">2 représentations</span>
-                    <em th:if="${#lists.isEmpty(show.representations)}">aucune représentation</em>
-                </td>
-                <td><a th:href="@{/shows/{id}(id=${show.id})}">View</a></td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
+    <table th:unless="${#lists.isEmpty(shows)}">
+        <thead>
+        <tr>
+            <th>Titre</th>
+            <th>Auteur</th>
+            <th>Lieu</th>
+            <th>Représentations</th>
+            <th>Prix</th>
+            <th>Réservable</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="show : ${shows}">
+            <td><a th:href="@{/shows/{id}(id=${show.id})}" th:text="${show.title}">Ayiti</a></td>
+            <td>
+                <div th:each="author : ${show.authors}"
+                     th:text="${author.firstname + ' ' + author.lastname}">Daniel Marcelin</div>
+            </td>
+            <td th:text="${show.location?.designation}">Espace Delvaux / La Vénerie</td>
+            <td th:text="${#lists.size(show.representations)}">2</td>
+            <td><span th:if="${show.price != null}"
+                      th:text="${#numbers.formatDecimal(show.price, 1, 2, 'COMMA')} + ' €'">9,00 €</span></td>
+            <td th:text="${show.bookable ? 'Oui' : 'Non'}">Oui</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p>Total : <span th:text="${#lists.size(shows)}">4</span> spectacles.</p>
 </div>
 </body>
 </html>

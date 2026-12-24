@@ -60,6 +60,7 @@ public class SpringSecurityConfig {
                 .csrf(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/shows", "/shows/*").permitAll()
                         .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/error",
                                 "/forgot-password", "/reset-password", "/reset-success",
                                 "/register", "/register/check").permitAll()

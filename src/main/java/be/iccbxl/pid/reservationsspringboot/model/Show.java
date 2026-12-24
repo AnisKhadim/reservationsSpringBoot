@@ -44,7 +44,6 @@ public class Show {
     private String description;
     private String posterUrl;
 
-    /** Lieu de création du spectacle (peut être inconnu) */
     @ManyToOne
     @JoinColumn(name="location_id", nullable=true)
     @EqualsAndHashCode.Exclude
@@ -64,7 +63,6 @@ public class Show {
     @EqualsAndHashCode.Exclude
     private List<Representation> representations = new ArrayList<>();
 
-    /** Les artistes du spectacle, chacun dans une fonction précise */
     @ManyToMany(mappedBy="shows")
     @Setter(AccessLevel.NONE)
     @EqualsAndHashCode.Exclude
@@ -93,10 +91,10 @@ public class Show {
         this.location = location;
 
         if (oldLocation != null) {
-            oldLocation.removeShow(this);	// déménager de l'ancien lieu
+            oldLocation.removeShow(this);
         }
         if (location != null) {
-            location.addShow(this);		// emménager dans le nouveau
+            location.addShow(this);
         }
     }
 
@@ -137,6 +135,18 @@ public class Show {
         }
 
         return this;
+    }
+
+    public List<Artist> getAuthors() {
+        List<Artist> authors = new ArrayList<>();
+
+        for (ArtistType artistType : this.artistTypes) {
+            if ("auteur".equals(artistType.getType().getType())) {
+                authors.add(artistType.getArtist());
+            }
+        }
+
+        return authors;
     }
 
     @PrePersist
