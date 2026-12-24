@@ -13,6 +13,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
@@ -63,6 +64,12 @@ public class Show {
     @EqualsAndHashCode.Exclude
     private List<Representation> representations = new ArrayList<>();
 
+    /** Les artistes du spectacle, chacun dans une fonction précise */
+    @ManyToMany(mappedBy="shows")
+    @Setter(AccessLevel.NONE)
+    @EqualsAndHashCode.Exclude
+    private List<ArtistType> artistTypes = new ArrayList<>();
+
     public Show(String title, String description, String posterUrl, Location location, boolean bookable, BigDecimal price) {
         this.setTitle(title);
         this.description = description;
@@ -109,6 +116,24 @@ public class Show {
             if (representation.getShow() == this) {
                 representation.setShow(null);
             }
+        }
+
+        return this;
+    }
+
+    public Show addArtistType(ArtistType artistType) {
+        if (!this.artistTypes.contains(artistType)) {
+            this.artistTypes.add(artistType);
+            artistType.addShow(this);
+        }
+
+        return this;
+    }
+
+    public Show removeArtistType(ArtistType artistType) {
+        if (this.artistTypes.contains(artistType)) {
+            this.artistTypes.remove(artistType);
+            artistType.removeShow(this);
         }
 
         return this;
