@@ -3,6 +3,7 @@ package be.iccbxl.pid.reservationsspringboot.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -118,9 +119,14 @@ public class ArtistController {
 		Artist existing = service.getArtist(id);
 
 		if(existing!=null) {
-			service.deleteArtist(id);
+			try {
+				service.deleteArtist(id);
 
-			redirAttrs.addFlashAttribute("successMessage", "Artiste supprimé avec succès.");
+				redirAttrs.addFlashAttribute("successMessage", "Artiste supprimé avec succès.");
+			} catch (DataIntegrityViolationException e) {
+				// La base refuse : l'artiste est encore lié à un type (table artist_type)
+				redirAttrs.addFlashAttribute("errorMessage", "Suppression impossible : cet artiste est lié à au moins un type.");
+			}
 		} else {
 			redirAttrs.addFlashAttribute("errorMessage", "Échec de la suppression de l'artiste !");
 		}
