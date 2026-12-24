@@ -36,8 +36,12 @@ public class UserService {
         return userRepository.findByEmail(email).orElse(null);
     }
 
-    public boolean isLoginAndEmailAvailable(String login, String email) {
-        return !userRepository.existsByLogin(login) && !userRepository.existsByEmail(email);
+    public boolean isLoginAvailable(String login) {
+        return !userRepository.existsByLogin(login);
+    }
+
+    public boolean isEmailAvailable(String email) {
+        return !userRepository.existsByEmail(email);
     }
 
     public void registerFromDto(UserRegistrationDto dto) {

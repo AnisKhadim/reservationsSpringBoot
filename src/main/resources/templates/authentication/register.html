@@ -13,30 +13,34 @@
             <a th:href="@{/login}">Se connecter</a>
         </div>
         <div class="card-body">
-            <form th:action="@{/register}" th:object="${user}" method="post">
+            <form id="register-form" th:action="@{/register}" th:object="${user}" method="post">
                 <div>
                     <label class="form-label" for="email">Email</label>
                     <input class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid"
                            autocomplete="email" required>
                     <div class="error" th:errors="*{email}"></div>
+                    <div class="error" data-error="email" aria-live="polite"></div>
                 </div>
                 <div>
                     <label class="form-label" for="firstname">Prénom</label>
                     <input class="form-control" type="text" th:field="*{firstname}" th:errorclass="is-invalid"
                            autocomplete="given-name" required>
                     <div class="error" th:errors="*{firstname}"></div>
+                    <div class="error" data-error="firstname" aria-live="polite"></div>
                 </div>
                 <div>
                     <label class="form-label" for="lastname">Nom</label>
                     <input class="form-control" type="text" th:field="*{lastname}" th:errorclass="is-invalid"
                            autocomplete="family-name" required>
                     <div class="error" th:errors="*{lastname}"></div>
+                    <div class="error" data-error="lastname" aria-live="polite"></div>
                 </div>
                 <div>
                     <label class="form-label" for="login">Login</label>
                     <input class="form-control" type="text" th:field="*{login}" th:errorclass="is-invalid"
                            autocomplete="username" required>
                     <div class="error" th:errors="*{login}"></div>
+                    <div class="error" data-error="login" aria-live="polite"></div>
                 </div>
                 <div>
                     <label class="form-label" for="password">Mot de passe</label>
@@ -44,6 +48,7 @@
                            autocomplete="new-password" required>
                     <div class="form-text">Au moins 8 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial.</div>
                     <div class="error" th:errors="*{password}"></div>
+                    <div class="error" data-error="password" aria-live="polite"></div>
                 </div>
                 <div>
                     <label class="form-label" for="confirmPassword">Confirmer le mot de passe</label>
@@ -52,6 +57,7 @@
                     <!-- Les deux mots de passe sont différents -->
                     <div class="error" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></div>
                     <div class="error" th:errors="*{confirmPassword}"></div>
+                    <div class="error" data-error="confirmPassword" aria-live="polite"></div>
                 </div>
                 <div>
                     <label class="form-label" for="langue">Langue</label>
@@ -62,11 +68,15 @@
                         <option value="en">Anglais</option>
                     </select>
                     <div class="error" th:errors="*{langue}"></div>
+                    <div class="error" data-error="langue" aria-live="polite"></div>
                 </div>
                 <button type="submit">S'inscrire</button>
             </form>
         </div>
     </div>
 </div>
+<th:block layout:fragment="scripts">
+    <script th:src="@{/js/register.js}"></script>
+</th:block>
 </body>
 </html>

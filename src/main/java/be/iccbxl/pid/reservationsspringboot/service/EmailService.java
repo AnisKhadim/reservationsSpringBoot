@@ -17,17 +17,29 @@ public class EmailService {
     @Value("${spring.application.frontend-url}")
     private String frontendUrl;
 
+    public void sendRegistrationMail(String to, String firstname) {
+        send(to, "Bienvenue sur Réservations",
+                "Bonjour " + firstname + ",\n\n"
+                        + "Votre inscription est confirmée.\n\n"
+                        + "Vous pouvez vous connecter ici :\n" + frontendUrl + "/login");
+    }
+
     public void sendPasswordResetMail(String to, String token) {
         String url = frontendUrl + "/reset-password?token=" + token;
 
+        System.out.println(url);   //DEBUG
+
+        send(to, "Réinitialisation du mot de passe",
+                "Vous avez demandé la réinitialisation du mot de passe.\n\n"
+                        + "Cliquez sur le lien suivant pour réinitialiser votre mot de passe :\n" + url
+                        + "\n\nCe lien expire dans 1 heure.\nSi vous n'avez pas demandé cela, ignorez cet e-mail.");
+    }
+
+    private void send(String to, String subject, String text) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(to);
-        message.setSubject("Réinitialisation du mot de passe");
-        message.setText("Vous avez demandé la réinitialisation du mot de passe.\n\n"
-                + "Cliquez sur le lien suivant pour réinitialiser votre mot de passe :\n" + url
-                + "\n\nCe lien expire dans 1 heure.\nSi vous n'avez pas demandé cela, ignorez cet e-mail.");
-
-        System.out.println(url);   //DEBUG
+        message.setSubject(subject);
+        message.setText(text);
 
         try {
             mailSender.send(message);
