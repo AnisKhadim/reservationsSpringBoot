@@ -1,6 +1,8 @@
 package be.iccbxl.pid.reservationsspringboot.model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -9,10 +11,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Data
 @NoArgsConstructor
@@ -38,6 +43,11 @@ public class Representation {
     @JoinColumn(name="location_id", nullable=true)
     @EqualsAndHashCode.Exclude
     private Location location;
+
+    @OneToMany(mappedBy="representation")
+    @Setter(AccessLevel.NONE)
+    @EqualsAndHashCode.Exclude
+    private List<Reservation> reservations = new ArrayList<>();
 
     public Representation(Show show, LocalDateTime when, Location location) {
         this.setShow(show);
@@ -75,6 +85,27 @@ public class Representation {
         if (location != null) {
             location.addRepresentation(this);
         }
+    }
+
+    public Representation addReservation(Reservation reservation) {
+        if (!this.reservations.contains(reservation)) {
+            this.reservations.add(reservation);
+            reservation.setRepresentation(this);
+        }
+
+        return this;
+    }
+
+    public Representation removeReservation(Reservation reservation) {
+        if (this.reservations.contains(reservation)) {
+            this.reservations.remove(reservation);
+
+            if (reservation.getRepresentation() == this) {
+                reservation.setRepresentation(null);
+            }
+        }
+
+        return this;
     }
 
     @Override

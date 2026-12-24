@@ -2,6 +2,7 @@ package be.iccbxl.pid.reservationsspringboot.controller;
 
 import java.util.Arrays;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
@@ -96,7 +97,13 @@ public class ProfileController {
         }
 
         // Supprimer l'utilisateur courant
-        userService.deleteByLogin(login);
+        try {
+            userService.deleteByLogin(login);
+        } catch (DataIntegrityViolationException e) {
+            // La base refuse : l'utilisateur a encore des réservations
+            redirAttrs.addFlashAttribute("errorMessage", "Suppression impossible : vous avez encore des réservations.");
+            return "redirect:/profile";
+        }
 
         // Invalider la session HTTP (déconnecte l'utilisateur)
         /* Solution 1
