@@ -20,6 +20,9 @@
         <p><strong>Nombre de places :</strong>
             <span th:text="${reservation.places}">3</span>
         </p>
+        <p th:unless="${#lists.isEmpty(reservation.seatNames)}"><strong>Sièges :</strong>
+            <span th:text="${#strings.listJoin(reservation.seatNames, ', ')}">A1, A2</span>
+        </p>
         <p><strong>Total :</strong>
             <span th:text="${#numbers.formatDecimal(reservation.total, 1, 2, 'COMMA')} + ' €'">27,00 €</span>
         </p>

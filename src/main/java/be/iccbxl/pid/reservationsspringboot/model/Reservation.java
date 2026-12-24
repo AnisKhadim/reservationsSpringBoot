@@ -1,17 +1,25 @@
 package be.iccbxl.pid.reservationsspringboot.model;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /** Un utilisateur réserve un nombre de places pour une représentation */
 @Data
@@ -41,10 +49,45 @@ public class Reservation {
     @EqualsAndHashCode.Exclude
     private CustomerOrder order;
 
+    /** Sièges choisis (vide pour les anciennes réservations) */
+    @OneToMany(mappedBy="reservation", cascade=CascadeType.ALL, orphanRemoval=true)
+    @Setter(AccessLevel.NONE)
+    @EqualsAndHashCode.Exclude
+    private List<ReservationSeat> seats = new ArrayList<>();
+
     public Reservation(User user, Representation representation, int places) {
         this.places = places;
         this.setUser(user);
         this.setRepresentation(representation);
+    }
+
+    public Reservation(User user, Representation representation, Set<String> seatNames) {
+        this(user, representation, seatNames.size());
+        this.chooseSeats(seatNames);
+    }
+
+    /** Remplace les sièges choisis : on n'ajoute et ne retire que les différences */
+    public void chooseSeats(Set<String> seatNames) {
+        List<String> current = getSeatNames();
+
+        this.seats.removeIf(seat -> !seatNames.contains(seat.getSeat()));
+
+        for (String name : seatNames) {
+            if (!current.contains(name)) {
+                this.seats.add(new ReservationSeat(this, name));
+            }
+        }
+
+        this.places = seatNames.size();
+    }
+
+    /** Les noms des sièges dans l'ordre de la salle : A1, A2, A10, B1... */
+    public List<String> getSeatNames() {
+        return seats.stream()
+                .map(ReservationSeat::getSeat)
+                .sorted(Comparator.comparing((String seat) -> seat.charAt(0))
+                        .thenComparing(seat -> Integer.parseInt(seat.substring(1))))
+                .toList();
     }
 
     public void setUser(User user) {

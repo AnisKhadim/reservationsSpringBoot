@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Seats fragment</title>
+</head>
+<body>
+<div th:fragment="plan">
+    <p><em>Scène</em></p>
+    <table>
+        <tr th:each="row : ${plan}">
+            <th th:text="${row.key}">A</th>
+            <td th:each="seat : ${row.value}">
+                <label>
+                    <input type="checkbox" name="seats" th:value="${seat}"
+                           th:checked="${#lists.contains(selected, seat)}"
+                           th:disabled="${#sets.contains(taken, seat)}">
+                    <span th:text="${seat}">A1</span>
+                </label>
+            </td>
+        </tr>
+    </table>
+    <p><em>Les cases grisées ne sont pas disponibles.</em></p>
+</div>
+</body>
+</html>

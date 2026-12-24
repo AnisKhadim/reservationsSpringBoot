@@ -30,7 +30,7 @@
             <tr th:each="reservation : ${order.reservations}">
                 <td th:text="${reservation.representation.show.title}">Ayiti</td>
                 <td th:text="${#temporals.format(reservation.representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</td>
-                <td th:text="${reservation.places}">2</td>
+                <td th:text="|${reservation.places} (${#strings.listJoin(reservation.seatNames, ', ')})|">2 (A1, A2)</td>
                 <td th:text="${#numbers.formatDecimal(reservation.total, 1, 2, 'COMMA')} + ' €'">18,00 €</td>
             </tr>
             </tbody>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.mx/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Choisir les sièges</title>
+</head>
+<body>
+<div class="container">
+    <div layout:fragment="content">
+        <h2 th:text="|Choisir les sièges : ${representation.show.title}|">Choisir les sièges : Ayiti</h2>
+
+        <p><strong>Date :</strong>
+            <span th:text="${#temporals.format(representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</span>
+        </p>
+        <p><strong>Sièges à choisir :</strong> <span th:text="${places}">2</span></p>
+
+        <form th:action="@{/representations/{id}/seats(id=${representation.id})}" method="post">
+            <input type="hidden" name="places" th:value="${places}">
+            <div th:replace="~{fragments/seats :: plan}">Plan de salle</div>
+            <div>
+                <button type="submit">Ajouter au panier</button>
+                <a th:href="@{/representations/{id}/book(id=${representation.id})}">Changer le nombre de places</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

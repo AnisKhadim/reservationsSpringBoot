@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -25,19 +27,26 @@ import be.iccbxl.pid.reservationsspringboot.repository.UserRepository;
 import be.iccbxl.pid.reservationsspringboot.service.Cart;
 import be.iccbxl.pid.reservationsspringboot.service.CustomerOrderService;
 import be.iccbxl.pid.reservationsspringboot.service.RepresentationService;
+import be.iccbxl.pid.reservationsspringboot.service.SeatService;
 
 @Controller
 public class CartController {
+    private static final String SEATS_TAKEN =
+            "Certains sièges viennent d'être réservés par quelqu'un d'autre. Vérifiez votre panier.";
+
     private final Cart cart;
     private final RepresentationService representationService;
     private final CustomerOrderService orderService;
+    private final SeatService seatService;
     private final UserRepository userRepository;
 
     public CartController(Cart cart, RepresentationService representationService,
-                          CustomerOrderService orderService, UserRepository userRepository) {
+                          CustomerOrderService orderService, SeatService seatService,
+                          UserRepository userRepository) {
         this.cart = cart;
         this.representationService = representationService;
         this.orderService = orderService;
+        this.seatService = seatService;
         this.userRepository = userRepository;
     }
 
@@ -92,18 +101,48 @@ public class CartController {
             return "redirect:/cart";
         }
 
+        // Quelqu'un a pu réserver un de ces sièges entre-temps
+        if (removeTakenSeats(lines)) {
+            redirAttrs.addFlashAttribute("errorMessage", SEATS_TAKEN);
+            return "redirect:/cart";
+        }
+
         User user = userRepository.findByLogin(principal.getName());
         CustomerOrder order = new CustomerOrder(user, delivery, payment);
 
         for (CartLine line : lines) {
-            order.addReservation(new Reservation(user, line.getRepresentation(), line.getPlaces()));
+            order.addReservation(new Reservation(user, line.getRepresentation(), line.getSeats()));
         }
 
-        orderService.addOrder(order);
+        try {
+            orderService.addOrder(order);
+        } catch (DataIntegrityViolationException e) {
+            // Deux clients ont confirmé le même siège au même instant : la base en refuse un
+            redirAttrs.addFlashAttribute("errorMessage", SEATS_TAKEN);
+            return "redirect:/cart";
+        }
+
         cart.clear();
 
         redirAttrs.addFlashAttribute("successMessage", "Commande confirmée avec succès.");
         return "redirect:/orders/" + order.getId();
+    }
+
+    // Retire du panier les sièges déjà réservés ; vrai s'il y en avait
+    private boolean removeTakenSeats(List<CartLine> lines) {
+        boolean found = false;
+
+        for (CartLine line : lines) {
+            Set<String> taken = seatService.getTakenSeats(line.getRepresentation());
+            taken.retainAll(line.getSeats());
+
+            if (!taken.isEmpty()) {
+                cart.removeSeats(line.getRepresentation().getId(), taken);
+                found = true;
+            }
+        }
+
+        return found;
     }
 
     private BigDecimal getTotal(List<CartLine> lines) {
@@ -116,12 +155,12 @@ public class CartController {
     private List<CartLine> getLines() {
         List<CartLine> lines = new ArrayList<>();
 
-        cart.getItems().forEach((id, places) -> {
+        cart.getItems().forEach((id, seats) -> {
             Representation representation = representationService.getRepresentation(id);
 
             // On ignore ce qui n'est plus réservable
             if (representation != null && representation.getShow().isBookable()) {
-                lines.add(new CartLine(representation, places));
+                lines.add(new CartLine(representation, seats));
             }
         });
 

@@ -16,13 +16,10 @@
         <p><strong>Date :</strong>
             <span th:text="${#temporals.format(reservation.representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</span>
         </p>
+        <p>Cochez de 1 à <span th:text="${maxPlaces}">10</span> sièges : le nombre de places suit votre choix.</p>
 
         <form th:action="@{/reservations/{id}/edit(id=${reservation.id})}" th:method="put">
-            <div>
-                <label for="places">Nombre de places :</label>
-                <input type="number" id="places" name="places" min="1"
-                       th:value="${reservation.places}" th:max="${maxPlaces}" required>
-            </div>
+            <div th:replace="~{fragments/seats :: plan}">Plan de salle</div>
             <div>
                 <button type="submit">Modifier</button>
                 <a th:href="@{/reservations/{id}(id=${reservation.id})}">Annuler</a>
