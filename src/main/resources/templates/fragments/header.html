@@ -6,54 +6,59 @@
   <title>Header fragment</title>
 </head>
 <body>
-<header class="navbar navbar-inverse navbar-fixed-top" th:fragment="header">
-  <div class="container">
-    <div class="navbar-header">
-      <h1><a class="navbar-brand" href="#" th:href="@{/}">Réservations</a></h1>
-    </div>
-    <div class="navbar-collapse collapse">
-      <ul class="nav navbar-nav">
-        <li th:classappend="${module == 'home' ? 'active' : ''}">
-          <a href="#" th:href="@{/}">Home</a>
-        </li>
-        <li th:classappend="${module == 'shows' ? 'active' : ''}">
-          <a href="#" th:href="@{/shows}">Spectacles</a>
-        </li>
-        <li th:classappend="${module == 'representations' ? 'active' : ''}">
-          <a href="#" th:href="@{/representations}">Représentations</a>
-        </li>
-        <li th:classappend="${module == 'artists' ? 'active' : ''}">
-          <a href="#" th:href="@{/artists}">Artists</a>
-        </li>
-        <li th:classappend="${module == 'types' ? 'active' : ''}">
-          <a href="#" th:href="@{/types}">Types</a>
-        </li>
-        <li th:classappend="${module == 'localities' ? 'active' : ''}">
-          <a href="#" th:href="@{/localities}">Localités</a>
-        </li>
-        <li sec:authorize="hasRole('ADMIN')" th:classappend="${module == 'admin' ? 'active' : ''}">
-          <a href="#" th:href="@{/admin}">Administration</a>
-        </li>
-      </ul>
-    </div>
-    <div style="float:right">
-      <div sec:authorize="!isAuthenticated()">
-        <p>Vous n'êtes pas connecté.</p>
-        <p><a th:href="@{/login}">Se connecter</a></p>
-        <p><a th:href="@{/register}">S'inscrire</a></p>
+<header class="site-header" th:fragment="header">
+  <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Menu principal">
+    <div class="container">
+      <a class="navbar-brand" th:href="@{/}">
+        <img th:src="@{/images/logo.svg}" alt="" width="36" height="36">
+        Réservations
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+              aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" th:href="@{/shows}">Spectacles</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/representations}">Représentations</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/artists}">Artistes</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/types}">Types</a></li>
+          <li class="nav-item"><a class="nav-link" th:href="@{/localities}">Localités</a></li>
+          <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+            <a class="nav-link" th:href="@{/admin}">Administration</a>
+          </li>
+        </ul>
+
+        <!-- Pas connecté -->
+        <div class="d-flex gap-2" sec:authorize="!isAuthenticated()">
+          <a class="btn btn-outline-light" th:href="@{/login}">Se connecter</a>
+          <a class="btn btn-or" th:href="@{/register}">S'inscrire</a>
+        </div>
+
+        <!-- Connecté -->
+        <ul class="navbar-nav" sec:authorize="isAuthenticated()">
+          <li class="nav-item"><a class="nav-link" th:href="@{/cart}">Mon panier</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Bonjour <span sec:authentication="principal.username">Bob</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" th:href="@{/profile}">Mon profil</a></li>
+              <li><a class="dropdown-item" th:href="@{/reservations}">Mes réservations</a></li>
+              <li><a class="dropdown-item" th:href="@{/orders}">Mes commandes</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form th:action="@{/logout}" method="post">
+                  <button class="dropdown-item" type="submit">Se déconnecter</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+        </ul>
       </div>
-      <div sec:authorize="isAuthenticated()">
-        <p>Bonjour <span sec:authentication="principal.username">Bob</span> !</p>
-        <p><a th:href="@{/profile}">Mon profil</a></p>
-        <p><a th:href="@{/reservations}">Mes réservations</a></p>
-        <p><a th:href="@{/orders}">Mes commandes</a></p>
-        <p><a th:href="@{/cart}">Mon panier</a></p>
-        <form th:action="@{/logout}" method="post">
-          <button type="submit">Se déconnecter</button>
-        </form>
-      </div>
     </div>
-  </div>
+  </nav>
 </header>
 </body>
 </html>

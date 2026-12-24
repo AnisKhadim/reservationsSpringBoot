@@ -1,0 +1,122 @@
+/* Couleurs du site : à changer ici, elles suivent partout */
+:root {
+    --bordeaux: #7a1f3d;
+    --bordeaux-fonce: #5a152c;
+    --or: #d9a441;
+    --creme: #fbf7f2;
+    --texte: #2b1b24;
+    --bordure: #e6dbd2;
+
+    --bs-body-font-family: 'Inter', sans-serif;
+    --bs-body-bg: var(--creme);
+    --bs-body-color: var(--texte);
+}
+
+/* Le pied de page reste en bas, même si la page est courte */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+h1, h2, h3, .navbar-brand {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+}
+
+h2 { margin-bottom: 1.25rem; }
+h3 { margin-top: 2rem; font-size: 1.35rem; }
+
+/* Liens (sauf les boutons et le menu) */
+main a:not(.btn) { color: var(--bordeaux); }
+main a:not(.btn):hover { color: var(--bordeaux-fonce); }
+main nav { margin-top: 2rem; }
+
+/* En-tête */
+.site-header { background-color: var(--bordeaux); }
+.site-header .navbar-brand { display: flex; align-items: center; gap: .6rem; }
+.site-header .nav-link { color: rgba(255, 255, 255, .85); }
+.site-header .nav-link:hover, .site-header .nav-link.active { color: #fff; }
+
+.btn-or {
+    --bs-btn-color: var(--texte);
+    --bs-btn-bg: var(--or);
+    --bs-btn-border-color: var(--or);
+    --bs-btn-hover-color: var(--texte);
+    --bs-btn-hover-bg: #c79233;
+    --bs-btn-hover-border-color: #c79233;
+}
+
+/* Pied de page */
+.site-footer {
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--bordure);
+    text-align: center;
+    font-size: .9rem;
+}
+
+/* Tableaux */
+main table {
+    width: 100%;
+    margin-bottom: 1.5rem;
+    background-color: #fff;
+    border: 1px solid var(--bordure);
+}
+
+main th, main td {
+    padding: .7rem .9rem;
+    border-bottom: 1px solid var(--bordure);
+    vertical-align: middle;
+}
+
+main thead th {
+    background-color: var(--bordeaux);
+    color: #fff;
+    font-weight: 600;
+}
+
+/* Formulaires */
+main form > div { margin-bottom: 1rem; }
+main td form, main td form > div { margin: 0; }
+
+main input:not([type=checkbox]):not([type=radio]):not([type=hidden]), main select {
+    display: block;
+    width: 100%;
+    max-width: 26rem;
+    padding: .5rem .75rem;
+    border: 1px solid #cbb9ac;
+    border-radius: .375rem;
+    background-color: #fff;
+}
+
+main input:focus, main select:focus {
+    outline: 3px solid rgba(217, 164, 65, .45);
+    border-color: var(--bordeaux);
+}
+
+main fieldset { margin-bottom: 1.25rem; }
+main fieldset label { display: block; }
+main legend { font-size: 1.15rem; font-weight: 600; }
+
+main button:not(.btn) {
+    padding: .5rem 1.1rem;
+    border: 0;
+    border-radius: .375rem;
+    background-color: var(--bordeaux);
+    color: #fff;
+}
+
+main button:not(.btn):hover { background-color: var(--bordeaux-fonce); }
+
+.error, .fieldError { color: #b3261e; font-size: .9rem; }
+
+/* Petits écrans : les tableaux larges défilent dans leur cadre */
+@media (max-width: 768px) {
+    main table { display: block; overflow-x: auto; }
+}

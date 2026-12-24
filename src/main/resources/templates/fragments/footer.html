@@ -5,8 +5,10 @@
   <title>Footer fragment</title>
 </head>
 <body>
-<footer th:fragment="footer">
-  &copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> – ICC – Projet Réservations
+<footer class="site-footer" th:fragment="footer">
+  <div class="container">
+    &copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> – ICC – Projet Réservations
+  </div>
 </footer>
 </body>
 </html>

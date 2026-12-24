@@ -58,7 +58,7 @@ public class SpringSecurityConfig {
                 .csrf(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/").permitAll()
-                        .requestMatchers("/login", "/css/**", "/js/**", "/error",
+                        .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/error",
                                 "/forgot-password", "/reset-password", "/reset-success",
                                 "/register").permitAll()
                         .requestMatchers("/admin").hasRole("ADMIN")
