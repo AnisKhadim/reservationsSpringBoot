@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.mx/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Fiche d'une réservation</title>
+</head>
+<body>
+<div class="container">
+    <div layout:fragment="content">
+        <h2 th:text="|Réservation n° ${reservation.id}|">Réservation n° 1</h2>
+
+        <p><strong>Spectacle :</strong>
+            <a th:href="@{/shows/{id}(id=${reservation.representation.show.id})}"
+               th:text="${reservation.representation.show.title}">Ayiti</a>
+        </p>
+        <p><strong>Date :</strong>
+            <span th:text="${#temporals.format(reservation.representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</span>
+        </p>
+        <p><strong>Nombre de places :</strong>
+            <span th:text="${reservation.places}">3</span>
+        </p>
+        <p th:if="${reservation.representation.show.price}"><strong>Total :</strong>
+            <span th:text="${#numbers.formatDecimal(reservation.representation.show.price * reservation.places, 1, 2, 'COMMA')} + ' €'">27,00 €</span>
+        </p>
+
+        <nav><a th:href="@{/reservations}">Retour à mes réservations</a></nav>
+    </div>
+</div>
+</body>
+</html>

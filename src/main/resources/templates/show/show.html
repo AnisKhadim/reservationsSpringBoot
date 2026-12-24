@@ -37,6 +37,8 @@
                    th:text="${#temporals.format(representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</a>
                 <span th:if="${representation.location}"
                       th:text="| - ${representation.location.designation}|"> - Dexia Art Center</span>
+                <a th:if="${show.bookable}"
+                   th:href="@{/representations/{id}/book(id=${representation.id})}">Réserver</a>
             </li>
         </ul>
         <p th:if="${#lists.isEmpty(show.representations)}">Aucune représentation.</p>
