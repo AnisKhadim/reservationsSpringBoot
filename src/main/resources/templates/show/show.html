@@ -41,6 +41,27 @@
         </ul>
         <p th:if="${#lists.isEmpty(show.representations)}">Aucune représentation.</p>
 
+        <h3>Liste des artistes</h3>
+        <p th:if="${collaborateurs['auteur']}">
+            <strong>Auteur :</strong>
+            <span th:each="auteur,iter : ${collaborateurs['auteur']}"
+                  th:text="${auteur.firstname} + ' ' + ${auteur.lastname}
+                        + (${iter.count == iter.size - 1} ? ' et ' : (${iter.last} ? '' : ', '))">Bob Sull</span>
+        </p>
+        <p th:if="${collaborateurs['scénographe']}">
+            <strong>Scénographe :</strong>
+            <span th:each="scenographe,iter : ${collaborateurs['scénographe']}"
+                  th:text="${scenographe.firstname} + ' ' + ${scenographe.lastname}
+                        + (${iter.count == iter.size - 1} ? ' et ' : (${iter.last} ? '' : ', '))">Bob Sull</span>
+        </p>
+        <p th:if="${collaborateurs['comédien']}">
+            <strong>Distribution :</strong>
+            <span th:each="comedien,iter : ${collaborateurs['comédien']}"
+                  th:text="${comedien.firstname} + ' ' + ${comedien.lastname}
+                        + (${iter.count == iter.size - 1} ? ' et ' : (${iter.last} ? '' : ', '))">Bob Sull</span>
+        </p>
+        <p th:if="${#lists.isEmpty(show.artistTypes)}">Aucun artiste.</p>
+
         <nav><a th:href="@{/shows}">Retour à l'index</a></nav>
     </div>
 </div>
