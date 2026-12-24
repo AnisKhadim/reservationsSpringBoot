@@ -10,6 +10,7 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder.BCryptVersion;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -52,7 +53,8 @@ public class SpringSecurityConfig {
 
     // Sécurité du site web : formulaire de connexion + session
     @Bean
-    public SecurityFilterChain configure(final HttpSecurity http) throws Exception {
+    public SecurityFilterChain configure(final HttpSecurity http,
+                                         final UserDetailsService userDetailsService) throws Exception {
         return http
                 .cors(Customizer.withDefaults())
                 .csrf(Customizer.withDefaults())
@@ -70,6 +72,10 @@ public class SpringSecurityConfig {
                         .usernameParameter("login")
                         .failureUrl("/login?loginError=true")
                         .permitAll()
+                )
+                // Case « Retenir mon login » : reste connecté 14 jours, même si on ferme le navigateur
+                .rememberMe(remember -> remember
+                        .userDetailsService(userDetailsService)
                 )
                 .logout(logout -> logout
                         .logoutSuccessUrl("/login?logoutSuccess=true")

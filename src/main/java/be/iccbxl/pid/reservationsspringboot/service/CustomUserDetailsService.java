@@ -22,14 +22,18 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        final User user = userRepository.findByLogin(username);
+        // On peut se connecter avec son login ou avec son email
+        User user = userRepository.findByLogin(username);
+        if (user == null) {
+            user = userRepository.findByEmail(username).orElse(null);
+        }
 
         if (user == null) {
             throw new UsernameNotFoundException("User " + username + " not found");
         }
 
         return new org.springframework.security.core.userdetails.User(
-                username,
+                user.getLogin(),
                 user.getPassword(),
                 getGrantedAuthorities(user.getRole().toString()));
     }

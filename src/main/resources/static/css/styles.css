@@ -119,4 +119,27 @@ main button:not(.btn):hover { background-color: var(--bordeaux-fonce); }
 /* Petits écrans : les tableaux larges défilent dans leur cadre */
 @media (max-width: 768px) {
     main table { display: block; overflow-x: auto; }
+
+
+    /* Cadres Connexion et Inscription */
+    .auth-card { max-width: 30rem; margin: 1rem auto; border-color: var(--bordure); overflow: hidden; }
+    .auth-card .card-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem;
+        padding: 1rem 2rem;
+        background-color: var(--bordeaux);
+        color: #fff;
+    }
+    .auth-card .card-header h2 { margin: 0; font-size: 1.5rem; }
+    .auth-card .card-header a, .auth-card .card-header a:hover { color: #fff; font-size: .9rem; }
+    .auth-card .card-body { padding: 1.5rem 2rem 2rem; }
+    .auth-card .card-footer { padding: 1rem 2rem; background-color: var(--creme); }
+    .auth-card button { width: 100%; }
+    .auth-card .form-check { margin-bottom: 1rem; }
+    .auth-card .form-check-input { border-color: #cbb9ac; }
+    .auth-card .form-check-input:checked { background-color: var(--bordeaux); border-color: var(--bordeaux); }
+    .auth-card .is-invalid { border-color: #b3261e !important; }
 }
