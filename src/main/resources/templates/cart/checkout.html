@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.mx/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Finaliser la commande</title>
+</head>
+<body>
+<div class="container">
+    <div layout:fragment="content">
+        <h2 th:text="${title}">Finaliser la commande</h2>
+
+        <p><strong>Total à payer :</strong>
+            <span th:text="${#numbers.formatDecimal(total, 1, 2, 'COMMA')} + ' €'">18,00 €</span>
+        </p>
+
+        <form th:action="@{/cart/confirm}" method="post">
+            <fieldset>
+                <legend>Envoi des tickets</legend>
+                <label th:each="delivery : ${deliveries}">
+                    <input type="radio" name="delivery" th:value="${delivery.name()}" required>
+                    <span th:text="${delivery.description}">Par e-mail</span>
+                </label>
+            </fieldset>
+            <fieldset>
+                <legend>Paiement</legend>
+                <label th:each="payment : ${payments}">
+                    <input type="radio" name="payment" th:value="${payment.name()}" required>
+                    <span th:text="${payment.description}">QR code</span>
+                </label>
+            </fieldset>
+            <div>
+                <button type="submit">Confirmer la commande</button>
+                <a th:href="@{/cart}">Retour au panier</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

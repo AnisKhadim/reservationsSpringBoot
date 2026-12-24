@@ -1,5 +1,7 @@
 package be.iccbxl.pid.reservationsspringboot.model;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -8,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /** Un utilisateur réserve un nombre de places pour une représentation */
@@ -31,6 +34,12 @@ public class Reservation {
 
     /** Nombre de places réservées */
     private int places;
+
+    /** Commande (vide pour les anciennes réservations) */
+    @ManyToOne
+    @JoinColumn(name="order_id", nullable=true)
+    @EqualsAndHashCode.Exclude
+    private CustomerOrder order;
 
     public Reservation(User user, Representation representation, int places) {
         this.places = places;
@@ -68,6 +77,29 @@ public class Reservation {
         if (representation != null) {
             representation.addReservation(this);
         }
+    }
+
+    public void setOrder(CustomerOrder order) {
+        if (this.order == order) {
+            return;
+        }
+
+        CustomerOrder oldOrder = this.order;
+        this.order = order;
+
+        if (oldOrder != null) {
+            oldOrder.removeReservation(this);
+        }
+        if (order != null) {
+            order.addReservation(this);
+        }
+    }
+
+    /** Prix du spectacle × nombre de places */
+    public BigDecimal getTotal() {
+        BigDecimal price = representation.getShow().getPrice();
+
+        return price == null ? BigDecimal.ZERO : price.multiply(BigDecimal.valueOf(places));
     }
 
     @Override

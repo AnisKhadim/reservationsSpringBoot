@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.mx/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Fiche d'une commande</title>
+</head>
+<body>
+<div class="container">
+    <div layout:fragment="content">
+        <h2 th:text="|Commande n° ${order.id}|">Commande n° 1</h2>
+
+        <p><strong>Date :</strong>
+            <span th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">24/12/2026 13:30</span>
+        </p>
+        <p><strong>État :</strong> <span th:text="${order.status.description}">En attente de paiement</span></p>
+        <p><strong>Envoi des tickets :</strong> <span th:text="${order.delivery.description}">Par e-mail</span></p>
+        <p><strong>Paiement :</strong> <span th:text="${order.payment.description}">QR code</span></p>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Spectacle</th>
+                <th>Date</th>
+                <th>Places</th>
+                <th>Total</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="reservation : ${order.reservations}">
+                <td th:text="${reservation.representation.show.title}">Ayiti</td>
+                <td th:text="${#temporals.format(reservation.representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</td>
+                <td th:text="${reservation.places}">2</td>
+                <td th:text="${#numbers.formatDecimal(reservation.total, 1, 2, 'COMMA')} + ' €'">18,00 €</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <p><strong>Total :</strong>
+            <span th:text="${#numbers.formatDecimal(order.total, 1, 2, 'COMMA')} + ' €'">18,00 €</span>
+        </p>
+
+        <nav><a th:href="@{/reservations}">Voir mes réservations</a></nav>
+    </div>
+</div>
+</body>
+</html>
