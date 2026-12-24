@@ -1,0 +1,19 @@
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.filters > div { flex: 1 1 12rem; margin: 0; }
+
+main thead th a:not(.btn), main thead th a:not(.btn):hover { color: #fff; }
+main thead th a.sorted { text-decoration-thickness: 3px; }
+
+.pagination {
+    --bs-pagination-active-bg: var(--bordeaux);
+    --bs-pagination-active-border-color: var(--bordeaux);
+}
+
+main .pagination .active a:not(.btn) { color: #fff; }
