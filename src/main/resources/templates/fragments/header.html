@@ -7,58 +7,47 @@
 </head>
 <body>
 <header class="site-header" th:fragment="header">
-  <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Menu principal">
-    <div class="container">
-      <a class="navbar-brand" th:href="@{/}">
-        <img th:src="@{/images/logo.svg}" alt="" width="36" height="36">
-        Réservations
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
-              aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
-        <span class="navbar-toggler-icon"></span>
-      </button>
+  <div class="container site-header-bar">
+    <a class="navbar-brand" th:href="@{/}">
+      <img th:src="@{/images/logo.svg}" alt="" width="36" height="36">
+      Réservations
+    </a>
 
-      <div class="collapse navbar-collapse" id="menu">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link" th:href="@{/shows}">Catalogue</a></li>
-          <li class="nav-item"><a class="nav-link" th:href="@{/representations}">Représentations</a></li>
-          <li class="nav-item"><a class="nav-link" th:href="@{/artists}">Artistes</a></li>
-          <li class="nav-item"><a class="nav-link" th:href="@{/types}">Types</a></li>
-          <li class="nav-item"><a class="nav-link" th:href="@{/localities}">Localités</a></li>
-          <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-            <a class="nav-link" th:href="@{/admin}">Administration</a>
-          </li>
-        </ul>
+    <form class="site-search" role="search" th:action="@{/shows}" method="get">
+      <div class="input-group">
+        <input class="form-control" type="search" name="keyword" th:value="${keyword}"
+               placeholder="Rechercher un spectacle" aria-label="Rechercher un spectacle">
+        <button class="btn btn-or" type="submit" aria-label="Rechercher">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        </button>
+      </div>
+    </form>
 
-        <!-- Pas connecté -->
-        <div class="d-flex gap-2" sec:authorize="!isAuthenticated()">
-          <a class="btn btn-outline-light" th:href="@{/login}">Se connecter</a>
-          <a class="btn btn-or" th:href="@{/register}">S'inscrire</a>
-        </div>
+    <div class="site-auth" sec:authorize="!isAuthenticated()">
+      <a class="btn btn-outline-light" th:href="@{/login}">Se connecter</a>
+      <a class="btn btn-or" th:href="@{/register}">S'inscrire</a>
+    </div>
 
-        <!-- Connecté -->
-        <ul class="navbar-nav" sec:authorize="isAuthenticated()">
-          <li class="nav-item"><a class="nav-link" th:href="@{/cart}">Mon panier</a></li>
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              Bonjour <span sec:authentication="principal.username">Bob</span>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" th:href="@{/profile}">Mon profil</a></li>
-              <li><a class="dropdown-item" th:href="@{/reservations}">Mes réservations</a></li>
-              <li><a class="dropdown-item" th:href="@{/orders}">Mes commandes</a></li>
-              <li><hr class="dropdown-divider"></li>
-              <li>
-                <form th:action="@{/logout}" method="post">
-                  <button class="dropdown-item" type="submit">Se déconnecter</button>
-                </form>
-              </li>
-            </ul>
+    <div class="site-auth" sec:authorize="isAuthenticated()">
+      <a class="btn btn-outline-light" th:href="@{/cart}">Mon panier</a>
+      <div class="dropdown">
+        <button class="btn btn-or dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          Bonjour <span sec:authentication="principal.username">Bob</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" th:href="@{/profile}">Mon profil</a></li>
+          <li><a class="dropdown-item" th:href="@{/reservations}">Mes réservations</a></li>
+          <li><a class="dropdown-item" th:href="@{/orders}">Mes commandes</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form th:action="@{/logout}" method="post">
+              <button class="dropdown-item" type="submit">Se déconnecter</button>
+            </form>
           </li>
         </ul>
       </div>
     </div>
-  </nav>
+  </div>
 </header>
 </body>
 </html>

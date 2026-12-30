@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <title>Menu fragment</title>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark site-menu" aria-label="Menu principal" th:fragment="menu">
+    <div class="container">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                aria-controls="menu" aria-expanded="false">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i> Menu
+        </button>
+
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}" th:classappend="${currentPath == '/'} ? 'active'">
+                        <i class="fa-solid fa-house" aria-hidden="true"></i> Accueil</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/shows}" th:classappend="${currentPath == '/shows'} ? 'active'">
+                        <i class="fa-solid fa-masks-theater" aria-hidden="true"></i> Catalogue</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/representations}" th:classappend="${currentPath == '/representations'} ? 'active'">
+                        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Prochains spectacles</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/artists}" th:classappend="${currentPath == '/artists'} ? 'active'">
+                        <i class="fa-solid fa-users" aria-hidden="true"></i> Artistes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/types}" th:classappend="${currentPath == '/types'} ? 'active'">
+                        <i class="fa-solid fa-tags" aria-hidden="true"></i> Types</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/localities}" th:classappend="${currentPath == '/localities'} ? 'active'">
+                        <i class="fa-solid fa-location-dot" aria-hidden="true"></i> Localités</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/admin}" th:classappend="${currentPath == '/admin'} ? 'active'">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i> Administration</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/contact}" th:classappend="${currentPath == '/contact'} ? 'active'">
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i> Contact</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

@@ -7,7 +7,8 @@
 <body>
 <footer class="site-footer" th:fragment="footer">
   <div class="container">
-    &copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> – ICC – Projet Réservations
+    <div>&copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span> – ICC – Projet Réservations</div>
+    <div><a th:href="@{/terms}">Conditions d'utilisation</a></div>
   </div>
 </footer>
 </body>

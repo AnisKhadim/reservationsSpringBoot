@@ -32,14 +32,13 @@ public class SpringSecurityConfig {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
-    // Sécurité de l'API (/api/**) : HTTP Basic, sans session ni formulaire
     @Bean
     @Order(1)
     public SecurityFilterChain configureApi(final HttpSecurity http) throws Exception {
         return http
                 .securityMatcher("/api/**")
                 .cors(Customizer.withDefaults())
-                .csrf(csrf -> csrf.disable())   // pas de formulaire ni de session dans l'API
+                .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
@@ -51,7 +50,6 @@ public class SpringSecurityConfig {
                 .build();
     }
 
-    // Sécurité du site web : formulaire de connexion + session
     @Bean
     public SecurityFilterChain configure(final HttpSecurity http,
                                          final UserDetailsService userDetailsService) throws Exception {
@@ -59,7 +57,7 @@ public class SpringSecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/").permitAll()
+                        .requestMatchers("/", "/contact", "/terms").permitAll()
                         .requestMatchers(HttpMethod.GET, "/shows", "/shows/*").permitAll()
                         .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/error",
                                 "/forgot-password", "/reset-password", "/reset-success",
@@ -74,7 +72,6 @@ public class SpringSecurityConfig {
                         .failureUrl("/login?loginError=true")
                         .permitAll()
                 )
-                // Case « Retenir mon login » : reste connecté 14 jours, même si on ferme le navigateur
                 .rememberMe(remember -> remember
                         .userDetailsService(userDetailsService)
                 )
@@ -86,7 +83,6 @@ public class SpringSecurityConfig {
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(
                                 new LoginUrlAuthenticationEntryPoint("/login?loginRequired=true"))
-                        // Connecté mais pas le bon rôle (403) → redirection vers l'accueil
                         .accessDeniedHandler((request, response, accessDeniedException) ->
                                 response.sendRedirect(request.getContextPath() + "/?accessDenied=true"))
                 )
